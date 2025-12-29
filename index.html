@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GroundTruth | Bangalore's Off-Market Vacancy Intelligence</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            900: '#064e3b',
+                        }
+                    },
+                    borderRadius: {
+                        '4xl': '2.5rem',
+                        '5xl': '3.5rem',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3, .font-jakarta { font-family: 'Plus Jakarta Sans', sans-serif; }
+        
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Glassmorphism Logic */
+        .glass { 
+            background: rgba(255, 255, 255, 0.4); 
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .dark .glass {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(16px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 0, 0, 0.03);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+        }
+        .dark .glass-card {
+            background: rgba(30, 41, 59, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .emerald-gradient { 
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+        }
+
+        /* Static Glow Effects (No animations) */
+        .glow-emerald {
+            box-shadow: 0 0 40px -10px rgba(16, 185, 129, 0.3);
+        }
+        .glow-text {
+            text-shadow: 0 0 20px rgba(16, 185, 129, 0.2);
+        }
+        
+        /* Bento Grid Specifics */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 1.5rem;
+        }
+
+        /* Markdown Rendering for AI */
+        .ai-response-content b { font-weight: 800; color: inherit; }
+        .ai-response-content ul { list-style-type: disc; margin-left: 1.5rem; margin-top: 0.5rem; margin-bottom: 0.5rem; }
+        .ai-response-content li { margin-bottom: 0.25rem; }
+        .ai-response-content h3 { font-size: 1.125rem; font-weight: 800; margin-top: 1rem; margin-bottom: 0.5rem; color: #10b981; }
+
+        /* Scroll margin */
+        section { scroll-margin-top: 6rem; }
+    </style>
+</head>
+<body class="bg-[#F8FAFC] dark:bg-slate-950 text-slate-900 dark:text-slate-100 selection:bg-emerald-100 selection:text-emerald-900 overflow-x-hidden">
+
+    <!-- Subtle Background Glows (Static) -->
+    <div class="fixed top-0 left-0 w-full h-full pointer-events-none -z-10 overflow-hidden">
+        <div class="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-emerald-100/30 dark:bg-emerald-900/10 blur-[120px] rounded-full"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-blue-100/20 dark:bg-blue-900/10 blur-[120px] rounded-full"></div>
+    </div>
+
+    <!-- Announcement Bar -->
+    <div class="bg-slate-900 dark:bg-black text-white py-2.5 px-4 border-b border-white/5 relative z-[60]">
+        <div class="max-w-7xl mx-auto flex justify-center items-center gap-4 md:gap-8 text-[9px] md:text-[10px] font-bold tracking-[0.3em] uppercase">
+            <span class="flex items-center gap-1.5 whitespace-nowrap">
+                <i data-lucide="zap" class="text-emerald-400 w-3 h-3"></i> 
+                Real-Time Data: 22 New Vacancies across Bengaluru
+            </span>
+            <span class="hidden sm:flex items-center gap-1.5 whitespace-nowrap opacity-60">
+                <i data-lucide="check-circle" class="text-emerald-400 w-3 h-3"></i> 
+                Human Verified: 9:00 AM IST
+            </span>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="sticky top-4 z-50 px-4 md:px-8">
+        <div class="max-w-7xl mx-auto glass rounded-3xl px-5 md:px-8 h-16 md:h-20 flex justify-between items-center shadow-xl shadow-black/5">
+            <div class="flex items-center gap-3">
+                <div class="bg-emerald-600 p-2 rounded-xl rotate-3 shadow-lg shadow-emerald-500/20">
+                    <i data-lucide="target" class="text-white w-5 h-5 md:w-6 md:h-6"></i>
+                </div>
+                <span class="text-xl md:text-2xl font-black tracking-tighter text-slate-900 dark:text-white uppercase">
+                    Ground<span class="text-emerald-600">Truth</span>
+                </span>
+            </div>
+            
+            <div class="hidden lg:flex items-center gap-10 text-[11px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest">
+                <a href="#how" class="hover:text-emerald-600">Protocol</a>
+                <a href="#ai-scout" class="hover:text-emerald-600">AI Scout ✨</a>
+                <a href="#neighborhoods" class="hover:text-emerald-600">Neighborhoods</a>
+                
+                <div class="h-6 w-px bg-slate-200 dark:bg-slate-800"></div>
+
+                <button onclick="toggleTheme()" class="p-2 text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl">
+                    <i data-lucide="sun" id="theme-sun" class="w-5 h-5 hidden dark:block"></i>
+                    <i data-lucide="moon" id="theme-moon" class="w-5 h-5 block dark:hidden"></i>
+                </button>
+
+                <button onclick="toggleModal(true)" class="bg-slate-900 dark:bg-emerald-600 text-white px-8 py-3 rounded-2xl font-bold">
+                    Join Network
+                </button>
+            </div>
+
+            <div class="flex items-center gap-4 lg:hidden">
+                <button onclick="toggleTheme()" class="p-2 text-slate-900 dark:text-white">
+                    <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+                    <i data-lucide="moon" class="w-5 h-5 block dark:hidden"></i>
+                </button>
+                <button onclick="toggleMobileMenu(true)" class="p-2 text-slate-900 dark:text-white">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="fixed inset-0 z-[60] bg-white dark:bg-slate-950 opacity-0 pointer-events-none lg:hidden flex flex-col p-8">
+            <div class="flex justify-between items-center mb-16">
+                <span class="text-slate-900 dark:text-white text-2xl font-black tracking-tighter uppercase">Ground<span class="text-emerald-500">Truth</span></span>
+                <button onclick="toggleMobileMenu(false)" class="text-slate-900 dark:text-white"><i data-lucide="x" class="w-8 h-8"></i></button>
+            </div>
+            <div class="flex flex-col gap-8 text-3xl font-black text-slate-900 dark:text-white uppercase tracking-tighter">
+                <a href="#how" onclick="toggleMobileMenu(false)">Protocol</a>
+                <a href="#ai-scout" onclick="toggleMobileMenu(false)">AI Scout</a>
+                <a href="#neighborhoods" onclick="toggleMobileMenu(false)">Neighborhoods</a>
+            </div>
+            <div class="mt-auto">
+                <button onclick="toggleModal(true); toggleMobileMenu(false)" class="w-full bg-emerald-600 text-white py-6 rounded-3xl text-xl font-black uppercase">Get Access</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative pt-20 md:pt-32 pb-24 md:pb-40 px-4">
+        <div class="max-w-7xl mx-auto text-center">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 text-[10px] md:text-[11px] font-black mb-8 uppercase tracking-[0.2em] border border-emerald-100 dark:border-emerald-800">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Bengaluru Off-Market Intelligence
+            </div>
+            <h1 class="text-5xl md:text-[8rem] font-black text-slate-950 dark:text-white leading-[0.9] mb-8 tracking-tighter glow-text">
+                Truth Is <br>
+                <span class="emerald-gradient">Off-Market.</span>
+            </h1>
+            <p class="text-lg md:text-2xl text-slate-500 dark:text-slate-400 mb-12 leading-relaxed max-w-3xl mx-auto font-medium">
+                The best flats in Bangalore are rented before they hit any app. We track vacancies through a verified human network inside gated communities.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button onclick="toggleModal(true)" class="flex items-center justify-center gap-3 bg-emerald-600 text-white px-10 py-5 rounded-2xl text-lg font-black hover:bg-emerald-700 glow-emerald">
+                    Get Verified Feed <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                </button>
+                <button onclick="scrollToSection('ai-scout')" class="flex items-center justify-center gap-3 bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-800 px-10 py-5 rounded-2xl text-lg font-bold hover:bg-slate-50 dark:hover:bg-slate-800">
+                    AI Relocation Scout <i data-lucide="zap" class="w-5 h-5 text-emerald-500"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Bento Grid Intelligence Section -->
+    <section id="how" class="py-24 px-4 bg-white dark:bg-slate-950/40">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center md:text-left mb-16">
+                <h2 class="text-4xl md:text-6xl font-black tracking-tighter mb-4 dark:text-white">Ground Intel Protocol</h2>
+                <p class="text-slate-500 dark:text-slate-400 text-lg md:text-xl font-medium">How we beat the public listing portals.</p>
+            </div>
+
+            <div class="bento-grid">
+                <!-- Large Featured Bento -->
+                <div class="col-span-12 lg:col-span-7 bg-slate-900 dark:bg-slate-900 rounded-4xl p-8 md:p-12 text-white relative overflow-hidden group">
+                    <div class="relative z-10 flex flex-col h-full justify-between">
+                        <div>
+                            <div class="bg-emerald-500 w-14 h-14 rounded-2xl flex items-center justify-center mb-10 shadow-lg shadow-emerald-500/20">
+                                <i data-lucide="eye" class="text-white w-7 h-7"></i>
+                            </div>
+                            <h3 class="text-4xl font-black mb-6 leading-tight">Human Intelligence <br> Network (HINT)</h3>
+                            <p class="text-slate-400 text-xl max-w-md leading-relaxed">Our agents interact with society security and facility staff daily, capturing data the moment a tenant serves their notice—long before an ad is even created.</p>
+                        </div>
+                        <div class="mt-12 flex gap-4">
+                            <span class="px-4 py-2 rounded-full bg-white/10 text-xs font-bold uppercase tracking-widest">Real-time Feed</span>
+                            <span class="px-4 py-2 rounded-full bg-white/10 text-xs font-bold uppercase tracking-widest">Verified Origins</span>
+                        </div>
+                    </div>
+                    <div class="absolute bottom-[-10%] right-[-10%] w-64 h-64 bg-emerald-500/20 blur-[100px] rounded-full group-hover:bg-emerald-500/30"></div>
+                </div>
+
+                <!-- Featured Secondary Bento -->
+                <div class="col-span-12 lg:col-span-5 bg-emerald-50 dark:bg-emerald-900/10 rounded-4xl p-10 flex flex-col justify-between border border-emerald-100 dark:border-emerald-800 relative overflow-hidden">
+                    <div>
+                        <div class="bg-white dark:bg-slate-800 w-14 h-14 rounded-2xl flex items-center justify-center mb-8 shadow-sm">
+                            <i data-lucide="video" class="text-emerald-600 w-7 h-7"></i>
+                        </div>
+                        <h3 class="text-2xl font-black mb-4 dark:text-white tracking-tight">Walk-through Clarity</h3>
+                        <p class="text-slate-500 dark:text-slate-400 font-medium text-lg leading-relaxed">We provide video-verified reports for every vacant unit. No fishy photos or old templates.</p>
+                    </div>
+                    <div class="mt-8">
+                        <div class="inline-flex items-center gap-2 text-xs font-black text-emerald-600 uppercase tracking-widest">
+                            <span class="w-2 h-2 bg-emerald-500 rounded-full"></span> Live Validation
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Small Grid Items -->
+                <div class="col-span-12 md:col-span-4 bg-white dark:bg-slate-900 rounded-4xl p-8 border border-slate-100 dark:border-slate-800 shadow-sm">
+                    <div class="bg-slate-100 dark:bg-slate-800 w-12 h-12 rounded-xl flex items-center justify-center mb-6">
+                        <i data-lucide="zap" class="text-emerald-500 w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-xl font-black mb-2 dark:text-white">48h Advantage</h3>
+                    <p class="text-slate-500 dark:text-slate-400 text-sm">See listings 48-72 hours before they hit the general public internet.</p>
+                </div>
+
+                <div class="col-span-12 md:col-span-4 bg-white dark:bg-slate-900 rounded-4xl p-8 border border-slate-100 dark:border-slate-800 shadow-sm">
+                    <div class="bg-slate-100 dark:bg-slate-800 w-12 h-12 rounded-xl flex items-center justify-center mb-6">
+                        <i data-lucide="users" class="text-blue-500 w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-xl font-black mb-2 dark:text-white">Direct Owner</h3>
+                    <p class="text-slate-500 dark:text-slate-400 text-sm">Cut out brokers. Deal directly with owners or society authorized admins.</p>
+                </div>
+
+                <div class="col-span-12 md:col-span-4 bg-white dark:bg-slate-900 rounded-4xl p-8 border border-slate-100 dark:border-slate-800 shadow-sm">
+                    <div class="bg-slate-100 dark:bg-slate-800 w-12 h-12 rounded-xl flex items-center justify-center mb-6">
+                        <i data-lucide="map-pin" class="text-emerald-500 w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-xl font-black mb-2 dark:text-white">Tower-level Intel</h3>
+                    <p class="text-slate-500 dark:text-slate-400 text-sm">Specific floor, wing, and orientation details for every society vacancy.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ✨ AI Intelligence Section -->
+    <section id="ai-scout" class="py-24 px-4 bg-slate-50 dark:bg-slate-900/50">
+        <div class="max-w-4xl mx-auto">
+            <div class="text-center mb-16">
+                <div class="inline-block p-4 rounded-3xl bg-white dark:bg-slate-800 shadow-xl mb-6 relative">
+                    <i data-lucide="sparkles" class="w-10 h-10 text-emerald-600"></i>
+                </div>
+                <h2 class="text-4xl md:text-6xl font-black tracking-tighter mb-4 dark:text-white">Relocation Intelligence</h2>
+                <p class="text-slate-500 dark:text-slate-400 text-lg md:text-xl font-medium">Describe your workplace and life. Our AI will map your ideal societies.</p>
+            </div>
+
+            <div class="glass-card rounded-5xl p-6 md:p-10 shadow-2xl ai-glow relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 blur-[60px] pointer-events-none"></div>
+                
+                <div id="ai-chat-container" class="space-y-6 mb-8 max-h-[500px] overflow-y-auto pr-2 no-scrollbar scroll-smooth">
+                    <div class="flex gap-4">
+                        <div class="w-10 h-10 rounded-2xl bg-emerald-600 flex items-center justify-center shrink-0 shadow-lg shadow-emerald-500/20">
+                            <i data-lucide="bot" class="text-white w-6 h-6"></i>
+                        </div>
+                        <div class="bg-white dark:bg-slate-800 p-5 rounded-3xl rounded-tl-none text-slate-700 dark:text-slate-300 shadow-sm border border-slate-100 dark:border-slate-700 font-medium">
+                            Hi! I'm your Bangalore Intel Scout. Tell me where you work and your lifestyle preferences. I'll suggest neighborhoods and societies from our off-market tracking zones.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative group">
+                    <textarea id="ai-input" placeholder="Example: I work at Amazon Indiranagar, want a 3BHK for a family with a school-going kid..." class="w-full bg-white dark:bg-slate-800 rounded-4xl p-6 pr-20 border-2 border-slate-100 dark:border-slate-700 focus:border-emerald-500 dark:focus:border-emerald-500 outline-none font-bold text-slate-900 dark:text-white resize-none h-40 shadow-inner"></textarea>
+                    <button onclick="handleAIScout()" id="ai-send-btn" class="absolute bottom-6 right-6 bg-emerald-600 text-white p-4 rounded-3xl hover:bg-emerald-700 shadow-xl shadow-emerald-500/20">
+                        <i data-lucide="send" class="w-6 h-6"></i>
+                    </button>
+                </div>
+                <p class="text-[10px] text-slate-400 mt-6 text-center font-black uppercase tracking-[0.3em] opacity-60">✨ Deep Search Integrated • GroundTruth AI Protocol</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Neighborhood Selection -->
+    <section id="neighborhoods" class="py-24 px-4 bg-white dark:bg-slate-950">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-8">
+                <div>
+                    <h2 class="text-4xl md:text-6xl font-black tracking-tighter mb-4 dark:text-white">Active Intel Zones</h2>
+                    <p class="text-slate-500 dark:text-slate-400 text-lg md:text-xl font-medium leading-relaxed">Verified daily coverage across Bangalore's major hubs.</p>
+                </div>
+                <div class="flex gap-2 overflow-x-auto pb-6 no-scrollbar -mx-4 px-4 md:mx-0">
+                    <button onclick="switchArea('Whitefield')" id="tab-Whitefield" class="area-tab px-8 py-3.5 rounded-2xl text-[11px] font-black uppercase tracking-widest bg-emerald-600 text-white shadow-xl shadow-emerald-500/20 whitespace-nowrap">Whitefield</button>
+                    <button onclick="switchArea('Bellandur')" id="tab-Bellandur" class="area-tab px-8 py-3.5 rounded-2xl text-[11px] font-black uppercase tracking-widest bg-slate-50 dark:bg-slate-900 text-slate-400 dark:text-slate-500 border border-slate-100 dark:border-slate-800 whitespace-nowrap">Bellandur</button>
+                    <button onclick="switchArea('Sarjapur')" id="tab-Sarjapur" class="area-tab px-8 py-3.5 rounded-2xl text-[11px] font-black uppercase tracking-widest bg-slate-50 dark:bg-slate-900 text-slate-400 dark:text-slate-500 border border-slate-100 dark:border-slate-800 whitespace-nowrap">Sarjapur</button>
+                    <button onclick="switchArea('Electronic City')" id="tab-ElectronicCity" class="area-tab px-8 py-3.5 rounded-2xl text-[11px] font-black uppercase tracking-widest bg-slate-50 dark:bg-slate-900 text-slate-400 dark:text-slate-500 border border-slate-100 dark:border-slate-800 whitespace-nowrap">Electronic City</button>
+                    <button onclick="switchArea('HSR Layout')" id="tab-HSRLayout" class="area-tab px-8 py-3.5 rounded-2xl text-[11px] font-black uppercase tracking-widest bg-slate-50 dark:bg-slate-900 text-slate-400 dark:text-slate-500 border border-slate-100 dark:border-slate-800 whitespace-nowrap">HSR Layout</button>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="area-grid">
+                <!-- Injected via JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="py-24 bg-slate-50 dark:bg-slate-950 px-4 border-t border-slate-100 dark:border-slate-900">
+        <div class="max-w-3xl mx-auto">
+            <div class="text-center mb-20">
+                <h2 class="text-4xl md:text-6xl font-black mb-4 dark:text-white tracking-tighter">The Protocol Brief</h2>
+                <p class="text-slate-500 dark:text-slate-400 text-lg md:text-xl font-medium">Answers to your technical housing questions.</p>
+            </div>
+            <div class="space-y-4" id="faq-container">
+                <!-- Injected via JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 text-white pt-32 pb-16 px-4 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-64 h-64 bg-emerald-500/5 blur-[100px] rounded-full"></div>
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 mb-24 items-center">
+                <div class="lg:col-span-6">
+                    <div class="flex items-center gap-3 mb-8">
+                        <div class="bg-emerald-600 p-2.5 rounded-2xl">
+                            <i data-lucide="target" class="text-white w-8 h-8"></i>
+                        </div>
+                        <span class="text-3xl font-black tracking-tighter uppercase">Ground<span class="text-emerald-600">Truth</span></span>
+                    </div>
+                    <p class="text-slate-400 text-xl font-medium leading-relaxed mb-10 max-w-md">
+                        The Garden City's premier off-market intelligence unit. Verified by truth. Trusted by leaders.
+                    </p>
+                    <div class="flex gap-6">
+                        <div class="w-14 h-14 bg-white/5 border border-white/10 rounded-2xl flex items-center justify-center hover:bg-emerald-600 cursor-pointer"><i data-lucide="message-square"></i></div>
+                        <div class="w-14 h-14 bg-white/5 border border-white/10 rounded-2xl flex items-center justify-center hover:bg-emerald-600 cursor-pointer"><i data-lucide="phone"></i></div>
+                    </div>
+                </div>
+                
+                <div class="lg:col-span-6">
+                    <div class="bg-white/5 p-10 md:p-14 rounded-5xl border border-white/10 relative group">
+                        <h4 class="text-3xl font-black mb-6">Start Your Search</h4>
+                        <p class="text-slate-400 text-lg mb-10 leading-relaxed">Join 400+ verified professionals who found their homes off-market this month.</p>
+                        <button onclick="toggleModal(true)" class="w-full bg-emerald-600 text-white px-10 py-5 rounded-3xl font-black uppercase text-xs tracking-[0.2em] shadow-2xl shadow-emerald-900/40 hover:bg-emerald-500">
+                            Unlock Exclusive Access
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="pt-12 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-8 text-[10px] font-black uppercase tracking-[0.4em] text-slate-500 text-center md:text-left">
+                <div class="flex gap-10">
+                    <span class="text-emerald-500">Bengaluru HQ</span>
+                    <span>Verified Intelligence</span>
+                </div>
+                <span>© 2024 GroundTruth HQ • All Rights Reserved</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Lead Modal -->
+    <div id="modal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 opacity-0 pointer-events-none backdrop-blur-3xl bg-slate-950/40" id="modal-container">
+        <div class="absolute inset-0" onclick="toggleModal(false)"></div>
+        <div class="relative bg-white dark:bg-slate-900 w-full max-w-xl p-10 md:p-16 rounded-5xl shadow-2xl text-slate-900 dark:text-white" id="modal-content">
+            <button onclick="toggleModal(false)" class="absolute top-10 right-10 text-slate-400 hover:text-slate-900 dark:hover:text-white"><i data-lucide="x" class="w-8 h-8"></i></button>
+            <div class="text-center mb-10">
+                <div class="w-20 h-20 bg-emerald-600 text-white rounded-[2rem] flex items-center justify-center mx-auto mb-8 shadow-xl shadow-emerald-500/20">
+                    <i data-lucide="lock" class="w-10 h-10"></i>
+                </div>
+                <h3 class="text-4xl font-black mb-3">Verification</h3>
+                <p class="text-slate-500 dark:text-slate-400 text-sm font-medium">Access restricted to verified professionals.</p>
+            </div>
+            <form class="space-y-6" onsubmit="handleForm(event)">
+                <div class="space-y-2 text-left">
+                    <label class="text-[9px] uppercase font-black text-emerald-500 ml-2 tracking-widest">Full Name</label>
+                    <input type="text" id="modal-name" required placeholder="Ex: Anirudh Sharma" class="w-full px-8 py-5 rounded-3xl bg-slate-50 dark:bg-slate-800 border-none outline-none font-bold text-slate-900 dark:text-white shadow-inner">
+                </div>
+                <div class="space-y-2 text-left">
+                    <label class="text-[9px] uppercase font-black text-emerald-500 ml-2 tracking-widest">WhatsApp ID</label>
+                    <input type="tel" id="modal-phone" required placeholder="+91 98765 43210" class="w-full px-8 py-5 rounded-3xl bg-slate-50 dark:bg-slate-800 border-none outline-none font-bold text-slate-900 dark:text-white shadow-inner">
+                </div>
+                <button type="submit" class="w-full py-6 bg-emerald-600 text-white font-black rounded-3xl mt-6 text-xl tracking-tight shadow-xl shadow-emerald-500/20">Verify & Request Access</button>
+                <p class="text-center text-[9px] text-slate-500 font-black uppercase tracking-widest pt-4">No Spam • GroundTruth Exclusive Protocol</p>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Gemini API Config
+        const apiKey = "AIzaSyAd4ED8dJ1qsu2fDU-bU4Ccz-p3YdSX_mk";
+        const GEMINI_MODEL = "gemini-2.5-flash-preview-09-2025";
+        const SYSTEM_INSTRUCTION = `You are a professional relocation consultant for 'GroundTruth', a premium off-market vacancy tracker in Bangalore. 
+        Your goal is to suggest neighborhoods and societies based on the user's specific workplace and lifestyle. 
+        Focus on commute times, gated community amenities, and neighborhood 'vibe'. 
+        Regions available in GroundTruth: Whitefield, Bellandur, Sarjapur, Electronic City, HSR Layout, Hebbal, Yelahanka, Indiranagar.
+        Use markdown formatting: 
+        - Use **bold** for society names and neighborhood names.
+        - Use bulleted lists for specific highlights.
+        - Use ### for section headers.
+        Be concise and insightful. Suggest specific gated community brands like Prestige, Sobha, Godrej, or Embassy.`;
+
+        async function callGeminiAPI(userQuery) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] }
+            };
+
+            let delay = 1000;
+            for (let i = 0; i < 5; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    const result = await response.json();
+                    return result.candidates?.[0]?.content?.parts?.[0]?.text;
+                } catch (error) {
+                    if (i === 4) throw error;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        // Helper to parse basic markdown to HTML
+        function parseMarkdown(text) {
+            let html = text
+                .replace(/^### (.*$)/gim, '<h3>$1</h3>') // Headers
+                .replace(/\*\*(.*?)\*\*/gim, '<b>$1</b>') // Bold
+                .replace(/^\* (.*$)/gim, '<li>$1</li>') // List items starting with *
+                .replace(/^- (.*$)/gim, '<li>$1</li>') // List items starting with -
+                .replace(/(<li>.*<\/li>)/gim, '<ul>$1</ul>') // Wrap lists
+                .replace(/<\/ul><ul>/gim, '') // Cleanup double ul
+                .replace(/\n/gim, '<br>'); // Newlines
+            return html;
+        }
+
+        async function handleAIScout() {
+            const input = document.getElementById('ai-input');
+            const chatContainer = document.getElementById('ai-chat-container');
+            const sendBtn = document.getElementById('ai-send-btn');
+            const text = input.value.trim();
+            if (!text) return;
+
+            input.value = '';
+            input.disabled = true;
+            sendBtn.disabled = true;
+
+            const userMsg = document.createElement('div');
+            userMsg.className = 'flex gap-4 justify-end';
+            userMsg.innerHTML = `
+                <div class="bg-emerald-600 text-white p-5 rounded-3xl rounded-tr-none max-w-[85%] font-bold shadow-xl shadow-emerald-500/10">
+                    ${text}
+                </div>
+            `;
+            chatContainer.appendChild(userMsg);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+
+            const loadingMsg = document.createElement('div');
+            loadingMsg.className = 'flex gap-4';
+            loadingMsg.innerHTML = `
+                <div class="w-10 h-10 rounded-2xl bg-emerald-600 flex items-center justify-center shrink-0 shadow-lg">
+                    <i data-lucide="bot" class="text-white w-6 h-6"></i>
+                </div>
+                <div class="bg-white dark:bg-slate-800 p-5 rounded-3xl rounded-tl-none text-slate-400 italic shadow-sm">
+                    Querying Bangalore Ground Protocol...
+                </div>
+            `;
+            chatContainer.appendChild(loadingMsg);
+            lucide.createIcons();
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+
+            try {
+                const response = await callGeminiAPI(text);
+                chatContainer.removeChild(loadingMsg);
+                
+                const aiMsg = document.createElement('div');
+                aiMsg.className = 'flex gap-4';
+                aiMsg.innerHTML = `
+                    <div class="w-10 h-10 rounded-2xl bg-emerald-600 flex items-center justify-center shrink-0 shadow-lg">
+                        <i data-lucide="bot" class="text-white w-6 h-6"></i>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-6 rounded-3xl rounded-tl-none text-slate-700 dark:text-slate-300 shadow-xl border border-slate-100 dark:border-slate-800 ai-response-content leading-relaxed font-medium">
+                        ${parseMarkdown(response)}
+                    </div>
+                `;
+                chatContainer.appendChild(aiMsg);
+            } catch (error) {
+                chatContainer.removeChild(loadingMsg);
+                const errorMsg = document.createElement('div');
+                errorMsg.className = 'flex gap-4';
+                errorMsg.innerHTML = `
+                    <div class="w-10 h-10 rounded-2xl bg-red-500 flex items-center justify-center shrink-0 shadow-lg">
+                        <i data-lucide="alert-circle" class="text-white w-6 h-6"></i>
+                    </div>
+                    <div class="bg-red-50 text-red-600 p-5 rounded-3xl rounded-tl-none text-sm font-bold shadow-sm">
+                        Scout Protocol Interrupted. Please check your connection and retry.
+                    </div>
+                `;
+                chatContainer.appendChild(errorMsg);
+            } finally {
+                input.disabled = false;
+                sendBtn.disabled = false;
+                lucide.createIcons();
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }
+        }
+
+        // Theme Management
+        function toggleTheme() {
+            const html = document.documentElement;
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+            lucide.createIcons();
+        }
+
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        }
+
+        lucide.createIcons();
+
+        function toggleModal(show) {
+            const modal = document.getElementById('modal');
+            if (show) {
+                modal.classList.remove('opacity-0', 'pointer-events-none');
+                document.body.style.overflow = 'hidden';
+            } else {
+                modal.classList.add('opacity-0', 'pointer-events-none');
+                document.body.style.overflow = '';
+            }
+        }
+
+        function toggleMobileMenu(show) {
+            const menu = document.getElementById('mobile-menu');
+            if (show) {
+                menu.classList.remove('opacity-0', 'pointer-events-none');
+                document.body.style.overflow = 'hidden';
+            } else {
+                menu.classList.add('opacity-0', 'pointer-events-none');
+                document.body.style.overflow = '';
+            }
+        }
+
+        function handleForm(e) {
+            e.preventDefault();
+            const name = document.getElementById('modal-name').value;
+            const phone = document.getElementById('modal-phone').value;
+            
+            const message = encodeURIComponent(`Hi GroundTruth, I'm interested in off-market vacancies.\n\nName: ${name}\nMy WhatsApp: ${phone}`);
+            const whatsappUrl = `https://wa.me/916266656036?text=${message}`;
+            
+            toggleModal(false);
+            window.open(whatsappUrl, '_blank');
+        }
+
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'auto' });
+        }
+
+        const areaData = {
+            'Whitefield': { count: 14, societies: 'Prestige Lakeside, Sobha Dream Acres, Shantiniketan' },
+            'Bellandur': { count: 9, societies: 'Adarsh Palm Retreat, SJR Verity, Shriram Blue' },
+            'Sarjapur': { count: 18, societies: 'Assetz 63 Degree East, Godrej Reflections, SoulTree' },
+            'Electronic City': { count: 12, societies: 'Godrej Nurture, Ajmera Infinity, GM Infinite' },
+            'HSR Layout': { count: 7, societies: 'Purva Fairmont, Salarpuria Serenity, Mantri Sarovar' }
+        };
+
+        function switchArea(area) {
+            const tabId = `tab-${area.replace(/\s+/g, '')}`;
+            document.querySelectorAll('.area-tab').forEach(tab => {
+                tab.classList.remove('bg-emerald-600', 'text-white', 'shadow-xl', 'shadow-emerald-500/20');
+                tab.classList.add('bg-slate-50', 'dark:bg-slate-900', 'text-slate-400', 'dark:text-slate-500', 'border', 'border-slate-100', 'dark:border-slate-800');
+            });
+            const activeTab = document.getElementById(tabId);
+            if (activeTab) {
+                activeTab.classList.remove('bg-slate-50', 'dark:bg-slate-900', 'text-slate-400', 'dark:text-slate-500', 'border', 'border-slate-100', 'dark:border-slate-800');
+                activeTab.classList.add('bg-emerald-600', 'text-white', 'shadow-xl', 'shadow-emerald-500/20');
+            }
+
+            const grid = document.getElementById('area-grid');
+            grid.innerHTML = '';
+            for (let i = 1; i <= 3; i++) {
+                grid.innerHTML += `
+                <div class="glass-card rounded-4xl p-8 relative group">
+                    <div class="flex items-center justify-between mb-8">
+                        <span class="bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest">Zone 0${i} Verified</span>
+                        <div class="flex text-emerald-500 text-[10px]">★★★★★</div>
+                    </div>
+                    <h4 class="text-2xl font-black mb-4 dark:text-white">${area} Feed 0${i}</h4>
+                    <p class="text-slate-500 dark:text-slate-400 text-base mb-10 leading-relaxed font-medium">Tracking premium units in: ${areaData[area].societies}.</p>
+                    <div class="flex items-center gap-4 text-[10px] font-black text-emerald-600 uppercase mb-10 tracking-[0.2em]">
+                        <i data-lucide="activity" class="w-4 h-4"></i> ${areaData[area].count + i} Verified Today
+                    </div>
+                    <button onclick="toggleModal(true)" class="w-full py-4 bg-slate-900 dark:bg-emerald-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-emerald-600 shadow-lg shadow-black/5">
+                        Access Feed
+                    </button>
+                </div>`;
+            }
+            lucide.createIcons();
+        }
+
+        const faqs = [
+            { q: "How do you get data before NoBroker?", a: "We maintain a dedicated network of verified informants—security supervisors and administrative staff—who share vacancy data at the notice period stage, often 30 days before public listing." },
+            { q: "Is the Concierge fee success-based?", a: "Yes. Our Elite Concierge protocol is success-based. If no match is verified within our agreed timeline, the retainer is fully refundable." }
+        ];
+
+        const faqContainer = document.getElementById('faq-container');
+        faqs.forEach((faq, i) => {
+            faqContainer.innerHTML += `
+                <div class="glass-card rounded-3xl overflow-hidden mb-4">
+                    <button onclick="toggleFaq(${i})" class="w-full px-10 py-7 text-left flex justify-between items-center group">
+                        <span class="text-xl font-black text-slate-800 dark:text-white tracking-tight group-hover:text-emerald-600 transition-colors">${faq.q}</span>
+                        <i data-lucide="chevron-down" id="faq-icon-${i}" class="text-slate-400 w-6 h-6 transition-transform"></i>
+                    </button>
+                    <div id="faq-ans-${i}" class="hidden px-10 pb-10 text-slate-500 dark:text-slate-400 leading-relaxed text-lg font-medium pt-4 border-t border-slate-50 dark:border-slate-800">
+                        ${faq.a}
+                    </div>
+                </div>`;
+        });
+
+        function toggleFaq(i) {
+            const ans = document.getElementById(`faq-ans-${i}`);
+            const icon = document.getElementById(`faq-icon-${i}`);
+            ans.classList.toggle('hidden');
+            icon.classList.toggle('rotate-180');
+        }
+
+        switchArea('Whitefield');
+    </script>
+</body>
+</html>
